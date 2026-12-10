@@ -1,0 +1,159 @@
+package cl.duoc.tallerdeconfeccioncachupin.dao;
+
+import cl.duoc.tallerdeconfeccioncachupin.conexion.ConexionBD;
+import cl.duoc.tallerdeconfeccioncachupin.model.Camisa;
+import cl.duoc.tallerdeconfeccioncachupin.model.Cliente;
+import cl.duoc.tallerdeconfeccioncachupin.model.Pantalon;
+import cl.duoc.tallerdeconfeccioncachupin.model.Prenda;
+import java.util.ArrayList;
+import java.util.List;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Types;
+public class PrendaDAOImpl implements PrendaDAO
+{
+    private static final int TIPO_CAMISA = 1;
+    private static final int TIPO_PANTALON = 2;
+
+    @Override
+    public List<Prenda> obtenerTodos() throws PersistenciaException {
+        String sql = "SELECT codigo, id_tipo, color, cantidad, estado, rut_cliente, " +
+                "tipo_manga, tipo_cuello, tipo_corte, tipo_tiro " +
+                "FROM prenda ORDER BY codigo";
+
+        List<Prenda> lista = new ArrayList<>();
+
+        try (Connection conn = ConexionBD.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                String codigo = rs.getString("codigo");
+                int idTipo = rs.getInt("id_tipo");
+                String color = rs.getString("color");
+                int cantidad = rs.getInt("cantidad");
+                String estado = rs.getString("estado");
+                String rutCliente = rs.getString("rut_cliente");
+
+                Cliente cliente = new Cliente(rutCliente, "", "000000000");
+
+                Prenda prenda;
+                if (idTipo == TIPO_CAMISA) {
+                    String tipoManga = rs.getString("tipo_manga");
+                    String tipoCuello = rs.getString("tipo_cuello");
+                    prenda = new Camisa(codigo, color, cantidad, estado, cliente, tipoManga, tipoCuello);
+                } else {
+                    String tipoCorte = rs.getString("tipo_corte");
+                    String tipoTiro = rs.getString("tipo_tiro");
+                    prenda = new Pantalon(codigo, color, cantidad, estado, cliente, tipoCorte, tipoTiro);
+                }
+                lista.add(prenda);
+            }
+            return lista;
+
+        } catch (SQLException e) {
+            throw new PersistenciaException("No se pudieron obtener las prendas desde la base de datos.", e);
+        }
+    }
+
+    @Override
+    public void insertar(Prenda prenda) throws PersistenciaException {
+        String sql = "INSERT INTO prenda " +
+                "(id_tipo, codigo, color, cantidad, estado, rut_cliente, " +
+                "tipo_manga, tipo_cuello, tipo_corte, tipo_tiro) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+        try (Connection conn = ConexionBD.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            cargarParametros(ps, prenda);
+            ps.executeUpdate();
+
+        } catch (SQLException e) {
+            throw new PersistenciaException("No se pudo registrar la prenda en la base de datos.", e);
+        }
+    }
+
+    @Override
+    public void actualizar(Prenda prenda) throws PersistenciaException {
+        String sql = "UPDATE prenda SET " +
+                "id_tipo = ?, color = ?, cantidad = ?, estado = ?, rut_cliente = ?, " +
+                "tipo_manga = ?, tipo_cuello = ?, tipo_corte = ?, tipo_tiro = ? " +
+                "WHERE codigo = ?";
+
+        try (Connection conn = ConexionBD.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(2, prenda.getColor());
+            ps.setInt(3, prenda.getCantidad());
+            ps.setString(4, prenda.getEstado());
+            ps.setString(5, prenda.getCliente().getRut());
+
+            if (prenda instanceof Camisa camisa) {
+                ps.setInt(1, TIPO_CAMISA);
+                ps.setString(6, camisa.getTipoManga());
+                ps.setString(7, camisa.getTipoCuello());
+                ps.setNull(8, Types.VARCHAR);
+                ps.setNull(9, Types.VARCHAR);
+            } else if (prenda instanceof Pantalon pantalon) {
+                ps.setInt(1, TIPO_PANTALON);
+                ps.setNull(6, Types.VARCHAR);
+                ps.setNull(7, Types.VARCHAR);
+                ps.setString(8, pantalon.getTipoCorte());
+                ps.setString(9, pantalon.getTipoTiro());
+            }
+
+            ps.setString(10, prenda.getCodigo());
+
+            int filas = ps.executeUpdate();
+            if (filas == 0) {
+                throw new PersistenciaException("No se encontró la prenda con código " + prenda.getCodigo() + " para actualizar.");
+            }
+
+        } catch (SQLException e) {
+            throw new PersistenciaException("No se pudo actualizar la prenda en la base de datos.", e);
+        }
+    }
+
+    @Override
+    public void eliminar(String codigo) throws PersistenciaException {
+        String sql = "DELETE FROM prenda WHERE codigo = ?";
+
+        try (Connection conn = ConexionBD.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, codigo);
+            int filas = ps.executeUpdate();
+            if (filas == 0) {
+                throw new PersistenciaException("No se encontró la prenda con código " + codigo + " para eliminar.");
+            }
+
+        } catch (SQLException e) {
+            throw new PersistenciaException("No se pudo eliminar la prenda de la base de datos.", e);
+        }
+    }
+
+    private void cargarParametros(PreparedStatement ps, Prenda prenda) throws SQLException {
+        ps.setString(2, prenda.getCodigo());
+        ps.setString(3, prenda.getColor());
+        ps.setInt(4, prenda.getCantidad());
+        ps.setString(5, prenda.getEstado());
+        ps.setString(6, prenda.getCliente().getRut());
+
+        if (prenda instanceof Camisa camisa) {
+            ps.setInt(1, TIPO_CAMISA);
+            ps.setString(7, camisa.getTipoManga());
+            ps.setString(8, camisa.getTipoCuello());
+            ps.setNull(9, Types.VARCHAR);
+            ps.setNull(10, Types.VARCHAR);
+        } else if (prenda instanceof Pantalon pantalon) {
+            ps.setInt(1, TIPO_PANTALON);
+            ps.setNull(7, Types.VARCHAR);
+            ps.setNull(8, Types.VARCHAR);
+            ps.setString(9, pantalon.getTipoCorte());
+            ps.setString(10, pantalon.getTipoTiro());
+        }
+    }
+}

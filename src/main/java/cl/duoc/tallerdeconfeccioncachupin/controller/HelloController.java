@@ -1,4 +1,4 @@
-package cl.duoc.tallerdeconfeccioncachupin;
+package cl.duoc.tallerdeconfeccioncachupin.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
