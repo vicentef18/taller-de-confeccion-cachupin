@@ -1,16 +1,122 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<?import javafx.scene.control.Button?>
-<VBox alignment="CENTER" spacing="20.0" xmlns:fx="http://javafx.com/fxml"
-      fx:controller="cl.duoc.tallerdeconfeccioncachupin.controller.HelloController">
+<BorderPane fx:id="vista" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="cl.duoc.tallerdeconfeccioncachupin.controller.HelloController">
     <padding>
-        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
+        <Insets top="16" right="16" bottom="16" left="16"/>
     </padding>
 
-    <Label fx:id="welcomeText"/>
-    <Button text="Hello!" onAction="#onHelloButtonClick"/>
-</VBox>
+    <top>
+        <Label text="Taller de Confección Cachupin — Registro de pedidos"
+               style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-padding: 0 0 12 0;"/>
+    </top>
+
+    <center>
+        <SplitPane dividerPositions="0.32">
+            <ScrollPane fitToWidth="true" minWidth="285">
+                <VBox spacing="10" style="-fx-padding: 10;">
+                    <Label text="Datos del pedido" style="-fx-font-weight: bold;"/>
+                    <GridPane hgap="10" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="85"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+
+                        <Label text="Tipo"/>
+                        <ComboBox fx:id="tipo" promptText="Seleccione" maxWidth="Infinity"
+                                  GridPane.columnIndex="1"/>
+                        <Label text="Código" GridPane.rowIndex="1"/>
+                        <TextField fx:id="codigo" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <Label text="Color" GridPane.rowIndex="2"/>
+                        <TextField fx:id="color" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                        <Label text="Cantidad" GridPane.rowIndex="3"/>
+                        <TextField fx:id="cantidad" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                        <Label text="Estado" GridPane.rowIndex="4"/>
+                        <ComboBox fx:id="estado" maxWidth="Infinity"
+                                  GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                    </GridPane>
+
+                    <Separator/>
+                    <Label text="Cliente" style="-fx-font-weight: bold;"/>
+                    <GridPane hgap="10" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="85"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+
+                        <Label text="RUT"/>
+                        <TextField fx:id="rut" GridPane.columnIndex="1"/>
+                        <Label text="Nombre" GridPane.rowIndex="1"/>
+                        <TextField fx:id="nombre" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <Label text="Teléfono" GridPane.rowIndex="2"/>
+                        <TextField fx:id="telefono" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                    </GridPane>
+
+                    <Separator/>
+                    <Label text="Datos de la camisa" style="-fx-font-weight: bold;"/>
+                    <GridPane hgap="10" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="85"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+
+                        <Label text="Manga"/>
+                        <ComboBox fx:id="manga" maxWidth="Infinity" GridPane.columnIndex="1"/>
+                        <Label text="Cuello" GridPane.rowIndex="1"/>
+                        <ComboBox fx:id="cuello" maxWidth="Infinity"
+                                  GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                    </GridPane>
+
+                    <Label text="Datos del pantalón" style="-fx-font-weight: bold;"/>
+                    <GridPane hgap="10" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="85"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+
+                        <Label text="Corte"/>
+                        <ComboBox fx:id="corte" maxWidth="Infinity" GridPane.columnIndex="1"/>
+                        <Label text="Tiro" GridPane.rowIndex="1"/>
+                        <ComboBox fx:id="tiro" maxWidth="Infinity"
+                                  GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                    </GridPane>
+
+                    <HBox spacing="8">
+                        <Button fx:id="guardar" text="Registrar" onAction="#guardar"/>
+                        <Button fx:id="cancelar" text="Cancelar edición" onAction="#cancelar"/>
+                    </HBox>
+                </VBox>
+            </ScrollPane>
+
+            <VBox spacing="10" minWidth="480" style="-fx-padding: 0 0 0 8;">
+                <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+                    <placeholder>
+                        <Label text="No hay pedidos para mostrar."/>
+                    </placeholder>
+                    <columns>
+                        <TableColumn fx:id="colCodigo" text="Código" prefWidth="75" sortable="false"/>
+                        <TableColumn fx:id="colTipo" text="Tipo" prefWidth="78" sortable="false"/>
+                        <TableColumn fx:id="colCliente" text="RUT cliente" prefWidth="105" sortable="false"/>
+                        <TableColumn fx:id="colColor" text="Color" prefWidth="75" sortable="false"/>
+                        <TableColumn fx:id="colCantidad" text="Cantidad" prefWidth="68" sortable="false"/>
+                        <TableColumn fx:id="colEstado" text="Estado" prefWidth="110" sortable="false"/>
+                        <TableColumn fx:id="colPrecio" text="Total" prefWidth="90" sortable="false"/>
+                    </columns>
+                </TableView>
+
+                <HBox spacing="8">
+                    <Button fx:id="editar" text="Editar" onAction="#editar"/>
+                    <Button fx:id="eliminar" text="Eliminar" onAction="#eliminar"/>
+                </HBox>
+            </VBox>
+        </SplitPane>
+    </center>
+
+    <bottom>
+        <Label fx:id="mensaje" wrapText="true" style="-fx-padding: 8 0 0 0;"/>
+    </bottom>
+</BorderPane>
