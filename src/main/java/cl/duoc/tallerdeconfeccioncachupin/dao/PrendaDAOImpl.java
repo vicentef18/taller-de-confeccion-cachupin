@@ -20,8 +20,8 @@ public class PrendaDAOImpl implements PrendaDAO
     @Override
     public List<Prenda> obtenerTodos() throws PersistenciaException {
         String sql = "SELECT codigo, id_tipo, color, cantidad, estado, rut_cliente, " +
-                "tipo_manga, tipo_cuello, tipo_corte, tipo_tiro " +
-                "FROM prenda_cachupin ORDER BY codigo";
+                "tipo_manga, tipo_cuello, tipo_corte, tipo_tiro, c.nombre_completo, c.telefono " +
+                "FROM prenda_cachupin p JOIN cliente c ON c.rut = p.rut_cliente ORDER BY codigo";
 
         List<Prenda> lista = new ArrayList<>();
 
@@ -37,7 +37,7 @@ public class PrendaDAOImpl implements PrendaDAO
                 String estado = rs.getString("estado");
                 String rutCliente = rs.getString("rut_cliente");
 
-                Cliente cliente = new Cliente(rutCliente, "", "000000000");
+                Cliente cliente = new Cliente(rutCliente, rs.getString("nombre_completo"), rs.getString("telefono"));
 
                 Prenda prenda;
                 if (idTipo == TIPO_CAMISA) {
@@ -69,7 +69,7 @@ public class PrendaDAOImpl implements PrendaDAO
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             cargarParametros(ps, prenda);
-            ps.executeUpdate();
+            guardarConCliente(conn, ps, prenda.getCliente(), false);
 
         } catch (SQLException e) {
             throw new PersistenciaException("No se pudo registrar la prenda en la base de datos.", e);
@@ -108,10 +108,7 @@ public class PrendaDAOImpl implements PrendaDAO
             ps.setInt(10, prenda.calcularPrecio());
             ps.setString(11, prenda.getCodigo());
 
-            int filas = ps.executeUpdate();
-            if (filas == 0) {
-                throw new PersistenciaException("No se encontró la prenda con código " + prenda.getCodigo() + " para actualizar.");
-            }
+            guardarConCliente(conn, ps, prenda.getCliente(), true);
 
         } catch (SQLException e) {
             throw new PersistenciaException("No se pudo actualizar la prenda en la base de datos.", e);
@@ -133,6 +130,32 @@ public class PrendaDAOImpl implements PrendaDAO
 
         } catch (SQLException e) {
             throw new PersistenciaException("No se pudo eliminar la prenda de la base de datos.", e);
+        }
+    }
+
+    private void guardarConCliente(Connection conn, PreparedStatement pedido, Cliente cliente,
+                                   boolean actualizar) throws SQLException {
+        String sql = "INSERT INTO cliente (rut, nombre_completo, telefono) VALUES (?, ?, ?) " +
+                "ON DUPLICATE KEY UPDATE nombre_completo = ?, telefono = ?";
+        conn.setAutoCommit(false);
+        try (PreparedStatement datosCliente = conn.prepareStatement(sql)) {
+            datosCliente.setString(1, cliente.getRut());
+            datosCliente.setString(2, cliente.getNombreCompleto());
+            datosCliente.setString(3, cliente.getTelefono());
+            datosCliente.setString(4, cliente.getNombreCompleto());
+            datosCliente.setString(5, cliente.getTelefono());
+            datosCliente.executeUpdate();
+            if (pedido.executeUpdate() == 0 && actualizar) {
+                throw new SQLException("No se encontró la prenda para actualizar.");
+            }
+            conn.commit();
+        } catch (SQLException e) {
+            try {
+                conn.rollback();
+            } catch (SQLException errorRollback) {
+                e.addSuppressed(errorRollback);
+            }
+            throw e;
         }
     }
 
