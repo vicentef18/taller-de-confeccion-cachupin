@@ -21,7 +21,7 @@ public class PrendaDAOImpl implements PrendaDAO
     public List<Prenda> obtenerTodos() throws PersistenciaException {
         String sql = "SELECT codigo, id_tipo, color, cantidad, estado, rut_cliente, " +
                 "tipo_manga, tipo_cuello, tipo_corte, tipo_tiro " +
-                "FROM prenda ORDER BY codigo";
+                "FROM prenda_cachupin ORDER BY codigo";
 
         List<Prenda> lista = new ArrayList<>();
 
@@ -60,10 +60,10 @@ public class PrendaDAOImpl implements PrendaDAO
 
     @Override
     public void insertar(Prenda prenda) throws PersistenciaException {
-        String sql = "INSERT INTO prenda " +
+        String sql = "INSERT INTO prenda_cachupin " +
                 "(id_tipo, codigo, color, cantidad, estado, rut_cliente, " +
-                "tipo_manga, tipo_cuello, tipo_corte, tipo_tiro) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                "tipo_manga, tipo_cuello, tipo_corte, tipo_tiro, precio_total) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -78,9 +78,9 @@ public class PrendaDAOImpl implements PrendaDAO
 
     @Override
     public void actualizar(Prenda prenda) throws PersistenciaException {
-        String sql = "UPDATE prenda SET " +
+        String sql = "UPDATE prenda_cachupin SET " +
                 "id_tipo = ?, color = ?, cantidad = ?, estado = ?, rut_cliente = ?, " +
-                "tipo_manga = ?, tipo_cuello = ?, tipo_corte = ?, tipo_tiro = ? " +
+                "tipo_manga = ?, tipo_cuello = ?, tipo_corte = ?, tipo_tiro = ?, precio_total = ? " +
                 "WHERE codigo = ?";
 
         try (Connection conn = ConexionBD.getConnection();
@@ -105,7 +105,8 @@ public class PrendaDAOImpl implements PrendaDAO
                 ps.setString(9, pantalon.getTipoTiro());
             }
 
-            ps.setString(10, prenda.getCodigo());
+            ps.setInt(10, prenda.calcularPrecio());
+            ps.setString(11, prenda.getCodigo());
 
             int filas = ps.executeUpdate();
             if (filas == 0) {
@@ -119,7 +120,7 @@ public class PrendaDAOImpl implements PrendaDAO
 
     @Override
     public void eliminar(String codigo) throws PersistenciaException {
-        String sql = "DELETE FROM prenda WHERE codigo = ?";
+        String sql = "DELETE FROM prenda_cachupin WHERE codigo = ?";
 
         try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -141,6 +142,7 @@ public class PrendaDAOImpl implements PrendaDAO
         ps.setInt(4, prenda.getCantidad());
         ps.setString(5, prenda.getEstado());
         ps.setString(6, prenda.getCliente().getRut());
+        ps.setInt(11, prenda.calcularPrecio());
 
         if (prenda instanceof Camisa camisa) {
             ps.setInt(1, TIPO_CAMISA);
