@@ -10,7 +10,9 @@ import cl.duoc.tallerdeconfeccioncachupin.model.Prenda;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -251,6 +253,16 @@ public class HelloController {
     private void eliminar() {
         Prenda seleccionada = tabla.getSelectionModel().getSelectedItem();
         if (seleccionada == null) {
+            return;
+        }
+
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.initOwner(vista.getScene().getWindow());
+        confirmacion.setTitle("Eliminar pedido");
+        confirmacion.setHeaderText("¿Quieres eliminar el pedido " + seleccionada.getCodigo() + "?");
+        confirmacion.setContentText("El pedido se borrará de la base de datos.");
+
+        if (confirmacion.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
             return;
         }
 
